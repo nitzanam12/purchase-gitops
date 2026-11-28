@@ -1,0 +1,56 @@
+name: GitOps CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/setup-helm@v5
+        with:
+          version: v4.3.2
+
+      - name: Check shell scripts
+        run: |
+          bash -n bootstrap/install.sh
+          bash -n infrastructure/vault/configure.sh
+
+      - name: Lint Helm chart
+        run: helm lint charts/purchase --strict
+
+      - name: Render Helm chart
+        run: |
+          helm template purchase charts/purchase \
+            --namespace purchase \
+            --set ingress.enabled=true \
+            --set ingress.host=purchase.example.com \
+            --set ingress.certificateArn=arn:aws:acm:eu-north-1:000000000000:certificate/example \
+            > "$RUNNER_TEMP/purchase.yaml"
+
+      - name: Validate Kubernetes manifests
+        run: |
+          docker run --rm \
+            -v "$PWD:/repo:ro" \
+            -v "$RUNNER_TEMP:/rendered:ro" \
+            ghcr.io/yannh/kubeconform:v0.8.0 \
+            -strict \
+            -summary \
+            -kubernetes-version 1.35.0 \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            /rendered/purchase.yaml \
+            /repo/applications \
+            /repo/infrastructure/kafka \
+            /repo/bootstrap/root.yaml \
+            /repo/bootstrap/project.yaml

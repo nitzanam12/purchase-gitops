@@ -1,0 +1,29 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: consumer
+
+spec:
+  scaleTargetRef:
+    name: consumer
+
+  pollingInterval: 30
+
+  minReplicaCount: 1
+  maxReplicaCount: 3
+
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 300
+
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ .Values.kafka.bootstrapServers | quote }}
+        consumerGroup: purchase-consumer
+        topic: purchase-requests
+        lagThreshold: "10"
+        offsetResetPolicy: earliest
+        allowIdleConsumers: "false"

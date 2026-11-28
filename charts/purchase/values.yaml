@@ -1,0 +1,69 @@
+image:
+  registry: "000000000000.dkr.ecr.eu-north-1.amazonaws.com"
+  tag: "replace-me"
+  pullPolicy: IfNotPresent
+
+kafka:
+  bootstrapServers: purchase-kafka-kafka-bootstrap.kafka.svc.cluster.local:9092
+
+components:
+  frontend:
+    repository: purchase-frontend
+    replicas: 2
+    port: 8080
+    healthPath: /healthz
+    runAsUser: 101
+
+  web-server:
+    repository: purchase-web-server
+    replicas: 2
+    port: 8000
+    healthPath: /healthz
+    runAsUser: 10001
+    kafka: true
+    backend: true
+
+  backend-api:
+    repository: purchase-backend
+    replicas: 2
+    port: 8000
+    healthPath: /healthz
+    readinessPath: /readyz
+    runAsUser: 10001
+    vault:
+      role: purchase-backend
+      path: secret/data/purchase/backend
+    command:
+      - python
+      - -m
+      - uvicorn
+      - api:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+
+  consumer:
+    repository: purchase-backend
+    replicas: 1
+    runAsUser: 10001
+    kafka: true
+    vault:
+      role: purchase-consumer
+      path: secret/data/purchase/consumer
+    command:
+      - python
+      - consumer.py
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+ingress:
+  enabled: false
+  host: ""
+  certificateArn: ""

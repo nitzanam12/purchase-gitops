@@ -1,0 +1,30 @@
+global:
+  image:
+    tag: v3.6.3
+
+crds:
+  install: true
+  keep: true
+
+server:
+  replicas: 1
+  service:
+    type: ClusterIP
+
+controller:
+  replicas: 1
+
+repoServer:
+  replicas: 1
+
+redis-ha:
+  enabled: false
+
+applicationSet:
+  enabled: false
+
+notifications:
+  enabled: false
+
+dex:
+  enabled: false

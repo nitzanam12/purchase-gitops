@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+
+metadata:
+  name: purchase
+  namespace: argocd
+
+spec:
+  description: Purchase application workloads
+
+  sourceRepos:
+    - https://github.com/nitzanam12/purchase-gitops.git
+
+  destinations:
+    - namespace: purchase
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
