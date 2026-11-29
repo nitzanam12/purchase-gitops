@@ -11,8 +11,10 @@ metadata:
     alb.ingress.kubernetes.io/certificate-arn: {{ required "ACM certificate ARN is required" .Values.ingress.certificateArn | quote }}
     alb.ingress.kubernetes.io/healthcheck-path: /healthz
     alb.ingress.kubernetes.io/success-codes: "200-399"
+
 spec:
   ingressClassName: alb
+
   rules:
     - host: {{ required "Ingress hostname is required" .Values.ingress.host | quote }}
       http:
@@ -21,7 +23,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: frontend
+                name: web-server
                 port:
-                  number: 8080
+                  number: 8000
 {{- end }}

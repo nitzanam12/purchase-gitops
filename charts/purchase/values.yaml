@@ -7,13 +7,6 @@ kafka:
   bootstrapServers: purchase-kafka-kafka-bootstrap.kafka.svc.cluster.local:9092
 
 components:
-  frontend:
-    repository: purchase-frontend
-    replicas: 2
-    port: 8080
-    healthPath: /healthz
-    runAsUser: 101
-
   web-server:
     repository: purchase-web-server
     replicas: 2
